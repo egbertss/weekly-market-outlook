@@ -1,0 +1,37 @@
+# Builds the note every Sunday and sends it to you. Off until you add a repository variable WEEKLY = on
+# (Settings, Secrets and variables, Actions, Variables). The note is sent, never stored in the repository.
+name: weekly outlook
+on:
+  schedule:
+    - cron: "7 7 * * 0"
+  workflow_dispatch:
+jobs:
+  note:
+    if: ${{ vars.WEEKLY == 'on' }}
+    runs-on: ubuntu-24.04
+    env:
+      SEC_CONTACT: ${{ secrets.SEC_CONTACT }}
+      FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
+      TE_API_KEY: ${{ secrets.TE_API_KEY }}
+      QUIVER_API_KEY: ${{ secrets.QUIVER_API_KEY }}
+      SMTP_HOST: ${{ secrets.SMTP_HOST }}
+      SMTP_PORT: ${{ secrets.SMTP_PORT }}
+      SMTP_USER: ${{ secrets.SMTP_USER }}
+      SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+      EMAIL_TO: ${{ secrets.EMAIL_TO }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      TICKERS: ${{ vars.TICKERS }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: egbertss/pricedesk
+          path: pricedesk
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt -r requirements-pdf.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: python outlook.py $TICKERS --full --pdf --send

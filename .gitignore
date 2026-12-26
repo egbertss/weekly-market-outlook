@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.pytest_cache/
+reports/
+cache/
+pricedesk/
+config.local.toml
+.env
+.DS_Store
